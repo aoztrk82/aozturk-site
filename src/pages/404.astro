@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Contours from '../components/Contours.astro';
+---
+
+<Base title="404" description="Sayfa bulunamadı / Page not found" page="404" noindex>
+  <section class="page-head nf">
+    <Contours cx={600} cy={220} rings={18} seed={3} />
+    <div class="wrap">
+      <span class="eyebrow">404</span>
+      <h1>Bu koordinatta bir şey yok.</h1>
+      <p class="lead">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p>
+      <p class="lead" lang="en">Nothing at these coordinates. The page may have moved.</p>
+      <div class="buttons">
+        <a class="button primary" href="/">Ana sayfa</a>
+        <a class="button" href="/en/" lang="en">Home (English)</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    border-bottom: 0;
+    padding: 96px 0;
+  }
+  .nf .buttons {
+    margin-top: 24px;
+  }
+</style>

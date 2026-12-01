@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import Contours from './Contours.astro';
+import { href, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Project = {
+  name: string;
+  mark: string;
+  kind: Record<Lang, string>;
+  text: Record<Lang, string>;
+  tags: string[];
+  url: string;
+  external: boolean;
+};
+
+const projects: Project[] = [
+  {
+    name: 'mumweb',
+    mark: 'MW',
+    kind: { tr: 'SES / WEB', en: 'VOICE / WEB' },
+    text: {
+      tr: 'Mumble ses sunucularını web’e taşıyan, tarayıcı üzerinden çalışan bir istemci.',
+      en: 'A browser-based client for Mumble voice servers, bringing voice chat to the web.',
+    },
+    tags: ['TypeScript', 'Svelte', 'Go'],
+    url: 'https://github.com/aoztrk82/mumweb',
+    external: true,
+  },
+  {
+    name: 'open-download-manager',
+    mark: 'OD',
+    kind: { tr: 'ARAÇLAR / VERİMLİLİK', en: 'TOOLS / PRODUCTIVITY' },
+    text: {
+      tr: 'Açık kaynaklı ve çok yönlü bir indirme yöneticisi.',
+      en: 'A versatile download manager, built as an open-source tool.',
+    },
+    tags: ['Go', lang === 'en' ? 'Open source' : 'Açık kaynak'],
+    url: 'https://github.com/aoztrk82/open-download-manager',
+    external: true,
+  },
+  {
+    name: lang === 'en' ? 'Car detailing guide' : 'Detaylı temizlik rehberi',
+    mark: 'DT',
+    kind: { tr: 'BU SİTEDE / ARAÇ', en: 'ON THIS SITE / TOOL' },
+    text: {
+      tr: 'Aracının malzemelerine göre adım adım detaylı temizlik planı ve alışveriş listesi çıkaran sihirbaz.',
+      en: 'A wizard that builds a step-by-step detailing plan and shopping list for your car. Turkish only.',
+    },
+    tags: ['JavaScript', lang === 'en' ? 'Rule engine' : 'Kural motoru'],
+    url: href('detailing', 'tr'),
+    external: false,
+  },
+];
+
+const t = {
+  tr: {
+    title: 'Projeler',
+    eyebrow: 'Açık kaynak / özenle geliştirildi',
+    tagline: 'Ekranın ötesinde çalışan fikirler.',
+    lead: 'Geliştirirken öğrendiğim ve toplulukla paylaştığım birkaç proje.',
+    desc: 'Abdulkadir Öztürk’ün GitHub’daki açık kaynak projeleri ve bu sitedeki araçlar.',
+    profile: 'GitHub profilimi keşfet',
+    repo: 'Repoyu incele',
+    open: 'Aç',
+    tech: 'Teknolojiler',
+  },
+  en: {
+    title: 'Projects',
+    eyebrow: 'Open source / built with care',
+    tagline: 'Ideas that work beyond the screen.',
+    lead: "A couple of things I'm building, learning from, and sharing with the community.",
+    desc: "Abdulkadir Öztürk's open-source projects on GitHub and tools on this site.",
+    profile: 'Explore my GitHub profile',
+    repo: 'Explore repository',
+    open: 'Open',
+    tech: 'Technologies',
+  },
+}[lang];
+---
+
+<Base title={t.title} description={t.desc} lang={lang} page="projects">
+  <header class="page-head">
+    <Contours cx={980} cy={120} seed={9} />
+    <div class="wrap">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.title}</h1>
+      <p class="tagline">{t.tagline}</p>
+      <p class="lead">{t.lead}</p>
+      <div class="buttons head-actions">
+        <a class="button" href="https://github.com/aoztrk82" target="_blank" rel="noopener noreferrer">{t.profile} ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap section project-grid" aria-label={t.title}>
+    {
+      projects.map((p) => (
+        <article class="card project">
+          <div class="project-top">
+            <span class="project-mark" aria-hidden="true">
+              {p.mark}
+            </span>
+            <span class="eyebrow">{p.kind[lang]}</span>
+          </div>
+          <h2>{p.name}</h2>
+          <p>{p.text[lang]}</p>
+          <ul class="tag-list" aria-label={t.tech}>
+            {p.tags.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+          <a
+            class="project-link"
+            href={p.url}
+            target={p.external ? '_blank' : undefined}
+            rel={p.external ? 'noopener noreferrer' : undefined}
+          >
+            {p.external ? `${t.repo} ↗` : `${t.open} →`}
+          </a>
+        </article>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .tagline {
+    margin: 8px 0 0;
+    font: 600 clamp(1.15rem, 3vw, 1.45rem)/1.3 var(--font-display);
+  }
+  .tagline + .lead {
+    margin-top: 6px;
+  }
+  .head-actions {
+    margin-top: 18px;
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 20px;
+  }
+  .project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    transition:
+      transform 0.18s,
+      border-color 0.18s;
+  }
+  .project:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .project-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .project-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 700 0.85rem var(--font-mono);
+  }
+  .project h2 {
+    margin: 4px 0 0;
+    font-size: 1.3rem;
+  }
+  .project p {
+    margin: 0;
+    color: var(--muted);
+    flex: 1;
+  }
+  .project-link {
+    margin-top: 6px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .project-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+</style>

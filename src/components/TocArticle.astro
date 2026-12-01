@@ -1,0 +1,83 @@
+---
+// Solda yapışkan içindekiler, sağda Markdown metni. CV ve HomeLab bunu kullanır.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  label: string;
+}
+const { headings, label } = Astro.props;
+const sections = headings.filter((h) => h.depth === 2);
+---
+
+<div class="wrap toc-body">
+  <nav class="toc no-print" aria-label={label}>
+    <p class="eyebrow">{label}</p>
+    <ol>
+      {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+    </ol>
+  </nav>
+  <article class="prose toc-prose">
+    <slot />
+  </article>
+</div>
+
+<style>
+  .toc-body {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    padding-top: 36px;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    align-self: start;
+  }
+  .toc ol {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+  .toc a {
+    display: block;
+    padding: 5px 0 5px 14px;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .toc a:hover {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .toc-prose {
+    max-width: var(--text-w);
+  }
+  .toc-prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  /* "### Okul / *Bölüm* (yıl)" satırlarındaki tarih kısmı */
+  .toc-prose :global(h3 + p > em:first-child) {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 900px) {
+    .toc-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .toc {
+      display: none;
+    }
+  }
+  @media print {
+    .toc-body {
+      display: block;
+      padding-top: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+// Başlıkların arkasındaki eş yükselti (kontur) çizgileri: GIS geçmişine küçük bir gönderme.
+interface Props {
+  cx?: number;
+  cy?: number;
+  rings?: number;
+  seed?: number;
+}
+const { cx = 760, cy = 120, rings = 14, seed = 1 } = Astro.props;
+
+const paths: string[] = [];
+for (let i = 1; i <= rings; i++) {
+  const base = i * 34;
+  const pts: string[] = [];
+  const n = 72;
+  for (let k = 0; k <= n; k++) {
+    const t = (k / n) * Math.PI * 2;
+    const wobble =
+      1 +
+      0.12 * Math.sin(3 * t + seed + i * 0.35) +
+      0.07 * Math.sin(5 * t - seed * 2 + i * 0.2) +
+      0.04 * Math.cos(7 * t + i);
+    const r = base * wobble;
+    const x = cx + r * Math.cos(t) * 1.45;
+    const y = cy + r * Math.sin(t);
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  paths.push(`M${pts.join('L')}Z`);
+}
+---
+
+<svg class="contours" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {paths.map((d, i) => <path d={d} stroke-width={i % 5 === 4 ? 1.6 : 0.9} />)}
+</svg>
+
+<style>
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--contour);
+    mask-image: linear-gradient(to left, #000 20%, transparent 85%);
+  }
+</style>

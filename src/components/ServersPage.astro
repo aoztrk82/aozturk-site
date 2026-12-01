@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro';
+import Contours from './Contours.astro';
+import CopyButton from './CopyButton.astro';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const tracker = (host: string) =>
+  `https://cache.gametracker.com/components/html0/?host=${host}&bgColor=333333&fontColor=cccccc&titleBgColor=222222&titleColor=ff9900&borderColor=555555&linkColor=ffcc00&borderLinkColor=222222&showMap=1&currentPlayersHeight=100&showCurrPlayers=1&topPlayersHeight=100&showTopPlayers=1&showBlogs=0&width=240`;
+
+const servers = [
+  { game: 'CALL OF DUTY', name: 'Call of Duty 2', host: '152.53.3.3:28960', short: 'CoD2' },
+  { game: 'HALF-LIFE DEATHMATCH', name: 'ReHLDS', host: '152.53.3.3:27015', short: 'ReHLDS' },
+];
+
+const t = {
+  tr: {
+    title: 'Oyun Sunucuları',
+    eyebrow: 'Docker üzerinde, Viyana',
+    lead: 'Viyana’daki kiralık sunucumda Docker ile çalışan oyun sunucuları. Adresi kopyala, oyunda “Bağlan” de.',
+    desc: 'Call of Duty 2, ReHLDS (Half-Life) ve Minecraft sunucularının canlı durumu ve bağlantı adresleri.',
+    copy: (s: string) => `${s} sunucu adresini kopyala`,
+    live: 'Canlı durum',
+    mcLead: 'Oyuncular, dünya ve sunucu durumu MCDash panelinde.',
+    mcOpen: 'MCDash’i aç',
+  },
+  en: {
+    title: 'Game Servers',
+    eyebrow: 'On Docker, in Vienna',
+    lead: 'Game servers running in Docker on my rented server in Vienna. Copy the address and hit “Connect” in game.',
+    desc: 'Live status and connection addresses for my Call of Duty 2, ReHLDS (Half-Life) and Minecraft servers.',
+    copy: (s: string) => `Copy ${s} server address`,
+    live: 'Live status',
+    mcLead: 'Players, world and server status on the MCDash panel.',
+    mcOpen: 'Open MCDash',
+  },
+}[lang];
+---
+
+<Base title={t.title} description={t.desc} lang={lang} page="servers">
+  <header class="page-head">
+    <Contours cx={1000} cy={200} seed={7} />
+    <div class="wrap">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </header>
+
+  <div class="wrap section servers">
+    <div class="server-grid">
+      {
+        servers.map((s, i) => (
+          <article class="card server-card">
+            <header class="server-head">
+              <div>
+                <span class="eyebrow">{s.game}</span>
+                <h2>{s.name}</h2>
+              </div>
+              <span class="server-index" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </header>
+            <div class="server-address">
+              <code>{s.host}</code>
+              <CopyButton value={s.host} label={t.copy(s.short)} compact />
+            </div>
+            <p class="widget-label">{t.live}</p>
+            <div class="widget">
+              <iframe
+                src={tracker(s.host)}
+                title={`${s.name} live server status and players`}
+                width="240"
+                height="536"
+                loading="lazy"
+                scrolling="no"
+              />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <section class="card minecraft" aria-labelledby="mc-title">
+      <header class="server-head">
+        <div>
+          <span class="eyebrow">SANDBOX · SURVIVAL</span>
+          <h2 id="mc-title">Minecraft</h2>
+          <p class="mc-lead">{t.mcLead}</p>
+        </div>
+        <a class="button" href="https://mcdash.aozturk.site/status" target="_blank" rel="noopener noreferrer">
+          {t.mcOpen} ↗
+        </a>
+      </header>
+      <div class="mc-frame">
+        <iframe src="https://mcdash.aozturk.site/status" title="Minecraft live server status on MCDash" loading="lazy"></iframe>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .servers {
+    display: grid;
+    gap: 20px;
+  }
+  .server-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .server-card,
+  .minecraft {
+    position: relative;
+    overflow: hidden;
+    padding: 18px;
+  }
+  .server-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .server-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .server-head h2 {
+    margin: 2px 0 0;
+    font-size: 1.35rem;
+  }
+  .server-index {
+    font: 700 2rem/1 var(--font-mono);
+    color: var(--border);
+  }
+  .server-address {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px 8px 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .server-address code {
+    flex: 1;
+    font-size: 0.95rem;
+  }
+  .widget-label {
+    margin: 16px 0 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .widget {
+    display: grid;
+    place-items: start center;
+    min-height: 536px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: #333;
+  }
+  .widget iframe {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: 536px;
+    border: 0;
+  }
+  .mc-lead {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .mc-frame {
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: #111;
+  }
+  .mc-frame iframe {
+    display: block;
+    width: 100%;
+    height: 760px;
+    border: 0;
+  }
+  @media (max-width: 760px) {
+    .server-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mc-frame iframe {
+      height: 680px;
+    }
+  }
+  @media (max-width: 520px) {
+    .minecraft .server-head {
+      flex-direction: column;
+    }
+  }
+</style>

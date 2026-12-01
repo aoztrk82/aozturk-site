@@ -1,0 +1,99 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Contours from './Contours.astro';
+import TocArticle from './TocArticle.astro';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const entry = await getEntry('pages', `${lang}/homelab`);
+if (!entry) throw new Error(`HomeLab içeriği bulunamadı: ${lang}`);
+const { Content, headings } = await render(entry);
+
+const t = {
+  tr: {
+    eyebrow: 'Self-hosted oyun alanım',
+    lead: 'Evdeki iki makine ve Viyana’daki kiralık sunucu: neler çalışıyor, nasıl yedekleniyor, sırada ne var.',
+    toc: 'Bölümler',
+    machines: [
+      { tag: 'EV · ARM', name: 'Raspberry Pi 5', spec: '8 GB · 1 TB microSD', role: 'Düşük güçlü Docker servisleri, WireGuard' },
+      { tag: 'EV · x86', name: 'TrueNAS SCALE', spec: 'i5-11600K · 80 GB · 3×6 TB RAIDZ1', role: 'Depolama, Nextcloud, Jellyfin' },
+      { tag: 'BULUT · VİYANA', name: 'Netcup VPS', spec: '8 vCPU · 16 GB · 512 GB NVMe', role: 'Bu site, Caddy, oyun sunucuları' },
+    ],
+  },
+  en: {
+    eyebrow: 'My self-hosted playground',
+    lead: 'Two machines at home and a rented server in Vienna: what runs where, how it is backed up, and what comes next.',
+    toc: 'Sections',
+    machines: [
+      { tag: 'HOME · ARM', name: 'Raspberry Pi 5', spec: '8 GB · 1 TB microSD', role: 'Low-power Docker services, WireGuard' },
+      { tag: 'HOME · x86', name: 'TrueNAS SCALE', spec: 'i5-11600K · 80 GB · 3×6 TB RAIDZ1', role: 'Storage, Nextcloud, Jellyfin' },
+      { tag: 'CLOUD · VIENNA', name: 'Netcup VPS', spec: '8 vCPU · 16 GB · 512 GB NVMe', role: 'This site, Caddy, game servers' },
+    ],
+  },
+}[lang];
+---
+
+<Base title={entry.data.title} description={entry.data.description} lang={lang} page="homelab">
+  <header class="page-head">
+    <Contours cx={900} cy={160} seed={4} />
+    <div class="wrap">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>HomeLab</h1>
+      <p class="lead">{t.lead}</p>
+      <ul class="machines">
+        {
+          t.machines.map((m) => (
+            <li class="card">
+              <span class="m-tag">{m.tag}</span>
+              <strong>{m.name}</strong>
+              <span class="m-spec">{m.spec}</span>
+              <span class="m-role">{m.role}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </header>
+
+  <TocArticle headings={headings} label={t.toc}>
+    <Content />
+  </TocArticle>
+</Base>
+
+<style>
+  .machines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .machines li {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+  }
+  .m-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .machines strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .m-spec {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .m-role {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.deploy.env
+.DS_Store
+
+# RustDesk kurulum dosyası (26 MB): git'e girmez, public/rustdesk/ içinde elle tutulur.
+public/rustdesk/*.exe

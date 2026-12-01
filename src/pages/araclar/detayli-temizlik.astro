@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/detailing.css';
+---
+
+<Base
+  title="Detaylı Temizlik Rehberi"
+  description="Aracının neresini temizleyeceğini seç, sana uygun adım adım detaylı temizlik planı ve malzeme listesi çıksın."
+  lang="tr"
+  page="detailing"
+>
+  <div class="cdg">
+    <div class="cdg-toolbar">
+      <div class="cdg-toolbar-inner">
+        <button class="cdg-title" type="button" data-action="home" aria-label="Rehberin başına dön">
+          <span class="cdg-mark" aria-hidden="true">✦</span>
+          <span>Detaylı Temizlik Rehberi</span>
+        </button>
+        <button class="reset-btn" type="button" data-action="reset" title="Tüm cevapları ve işaretlemeleri sil">
+          <span aria-hidden="true">↺</span> Sıfırla
+        </button>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="cdg-progress-bar"></div></div>
+    </div>
+
+    <div class="cdg-container">
+      <div id="cdg-app" tabindex="-1">
+        <noscript>
+          <p>Bu rehber tarayıcında çalışır; kullanmak için JavaScript'i aç. Cevapların yalnızca bu cihazda saklanır.</p>
+        </noscript>
+      </div>
+      <p class="cdg-footer">
+        Genel rehberdir. Ürün etiketindeki talimatlar ve seyreltme oranları her zaman önceliklidir; yeni bir ürünü önce
+        görünmeyen küçük bir alanda dene.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../lib/detailing/ui.js';
+</script>

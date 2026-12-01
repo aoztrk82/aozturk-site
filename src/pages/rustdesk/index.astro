@@ -1,0 +1,175 @@
+---
+import Base from '../../layouts/Base.astro';
+import CopyButton from '../../components/CopyButton.astro';
+
+// Ayarlar dosya adının içinde: adı ve download özniteliğini değiştirme.
+// Dosya public/rustdesk/ altında durur (git'e girmez), bu sayfayla aynı klasörden sunulur.
+const HOST = 'aozturk.site';
+const KEY = 'rcs3f6cWWyVt3DI+xsDy6EzU8ihh083sKbLcEAIe6k0=';
+const EXE = `rustdesk-host=${HOST},key=${KEY},.exe`;
+
+const rows = [
+  { label: 'ID sunucusu', value: HOST },
+  { label: 'Relay sunucusu', value: HOST },
+  { label: 'Anahtar (Key)', value: KEY },
+];
+---
+
+<Base
+  title="RustDesk Kurulumu"
+  description="Uzak destek için RustDesk kurulumu ve sunucu ayarları."
+  lang="tr"
+  page="rustdesk"
+  noindex
+>
+  <header class="page-head">
+    <div class="wrap wrap-text">
+      <span class="eyebrow">Uzak destek</span>
+      <h1>RustDesk Uzak Masaüstü</h1>
+      <p class="lead">
+        Bağlanabilmem için aşağıdaki adımları izle, sonra bana ekranda gördüğün <strong>ID</strong> ve <strong>şifreyi</strong> söyle.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap wrap-text section rd">
+    <section class="card rd-card">
+      <span class="rd-step">1</span>
+      <div>
+        <h2>Windows (hazır ayarlı)</h2>
+        <p>Bu dosya sunucu ayarlarıyla birlikte gelir, ekstra bir şey yapmana gerek yok. İndir ve çalıştır.</p>
+        <div class="buttons">
+          <a class="button primary" href={EXE} download={EXE}>Windows için indir</a>
+        </div>
+        <p class="notice">
+          Dosyanın adını değiştirme, ayarlar dosya adının içinde. Windows “bilinmeyen uygulama” uyarısı verirse <strong>Ek bilgi → Yine de çalıştır</strong> de.
+        </p>
+      </div>
+    </section>
+
+    <section class="card rd-card">
+      <span class="rd-step">2</span>
+      <div>
+        <h2>Diğer cihazlar (macOS, Linux, Android, iOS)</h2>
+        <div class="buttons">
+          <a class="button" href="https://github.com/rustdesk/rustdesk/releases/latest" rel="noopener noreferrer">
+            Resmi indirme sayfası ↗
+          </a>
+        </div>
+        <p>Kurduktan sonra ayarları elle gir:</p>
+        <ol>
+          <li><strong>Ayarlar → Ağ → ID/Relay sunucusu</strong> bölümünü aç.</li>
+          <li>Aşağıdaki bilgileri gir, <strong>API sunucusu</strong> alanını boş bırak, kaydet.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card rd-card">
+      <span class="rd-step">3</span>
+      <div class="rd-min">
+        <h2>Sunucu bilgileri</h2>
+        <dl class="rd-table">
+          {
+            rows.map((r) => (
+              <div>
+                <dt>{r.label}</dt>
+                <dd>
+                  <code>{r.value}</code>
+                  <CopyButton value={r.value} label="Kopyala" done="Kopyalandı" />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="rd-note">
+          Hazır ayarlı Windows dosyası çalışmazsa normal sürümü resmi sayfadan indirip bu bilgileri elle girebilirsin.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .rd {
+    display: grid;
+    gap: 16px;
+  }
+  .rd-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+  .rd-min {
+    min-width: 0;
+  }
+  .rd-step {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 700 0.9rem var(--font-mono);
+  }
+  .rd-card h2 {
+    margin: 4px 0 10px;
+    font-size: 1.15rem;
+  }
+  .rd-card p {
+    margin: 0 0 12px;
+  }
+  .rd-card .buttons {
+    margin: 0 0 14px;
+  }
+  .rd-card ol {
+    margin: 0;
+    padding-left: 1.3em;
+  }
+  .rd-card li + li {
+    margin-top: 6px;
+  }
+  .rd-table {
+    margin: 0;
+  }
+  .rd-table div {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rd-table dt {
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .rd-table dd {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+  }
+  .rd-table code {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    word-break: break-all;
+  }
+  .rd-note {
+    margin-top: 12px !important;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  @media (max-width: 520px) {
+    .rd-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .rd-table div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

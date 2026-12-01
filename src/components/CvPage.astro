@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Contours from './Contours.astro';
+import TocArticle from './TocArticle.astro';
+import profil from '../assets/images/profil.jpg';
+import { SOCIALS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const entry = await getEntry('pages', `${lang}/cv`);
+if (!entry) throw new Error(`CV içeriği bulunamadı: ${lang}`);
+const { Content, headings } = await render(entry);
+
+const t = {
+  tr: {
+    role: 'GIS · Yazılım Geliştirici · Oyun Teknolojileri',
+    thesis: 'Yüksek lisans tezi (PDF)',
+    contact: 'İletişim',
+    toc: 'Bölümler',
+    print: 'Yazdır / PDF',
+  },
+  en: {
+    role: 'GIS · Software Developer · Game Technology',
+    thesis: "Master's thesis (PDF)",
+    contact: 'Contact',
+    toc: 'Sections',
+    print: 'Print / PDF',
+  },
+}[lang];
+const mail = SOCIALS.find((s) => s.icon === 'mail')!;
+const linkedin = SOCIALS.find((s) => s.icon === 'linkedin')!;
+---
+
+<Base title={entry.data.title} description={entry.data.description} lang={lang} page="cv">
+  <header class="page-head cv-head">
+    <Contours cx={980} cy={60} seed={2} />
+    <div class="wrap cv-head-inner">
+      <Image src={profil} alt="Abdulkadir Öztürk" width={240} class="cv-photo" loading="eager" />
+      <div>
+        <span class="eyebrow" lang="en">Curriculum Vitae</span>
+        <h1>Abdulkadir Öztürk</h1>
+        <p class="lead">{t.role}</p>
+        <div class="buttons cv-actions no-print">
+          <a class="button primary" href={mail.url}>{t.contact}</a>
+          <a class="button" href={linkedin.url} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a class="button" href="/downloads/884406.pdf">{t.thesis}</a>
+          <button class="button" type="button" onclick="window.print()">{t.print}</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <TocArticle headings={headings} label={t.toc}>
+    <Content />
+  </TocArticle>
+</Base>
+
+<style>
+  .cv-head-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .cv-photo {
+    width: 132px;
+    height: 176px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .cv-actions {
+    margin-top: 18px;
+  }
+  @media (max-width: 600px) {
+    .cv-head-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .cv-photo {
+      width: 108px;
+      height: 144px;
+    }
+  }
+
+  @media print {
+    .cv-head {
+      padding: 0 0 12px;
+    }
+  }
+</style>
